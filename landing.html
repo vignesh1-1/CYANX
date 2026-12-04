@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>CYANX GPT — The AI That Works With You</title>
+    <link rel="icon" type="image/png" href="/static/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+    <!-- Pure Black Diagonal Hatch (i3) Backdrop -->
+    <div class="diagonal-hatch-bg" id="page-grid-backdrop" aria-hidden="true"></div>
+    <div class="app-toast" id="app-toast">Ready</div>
+
+    <!-- Always-Floating Bottom Download Dock -->
+    <div class="floating-download-dock" role="region" aria-label="Quick Download">
+        <button type="button" class="pill-sky" onclick="showToast('Downloading CYANX GPT for Windows...')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download for Windows</span>
+        </button>
+        <button type="button" class="pill-sky" onclick="openAndroidQrModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>Download for Android</span>
+        </button>
+    </div>
+
+    <!-- Ecosystem Lock Modal -->
+    <div class="modal-overlay" id="ecosystem-modal" onclick="if(event.target === this) closeEcosystemModal()">
+        <div class="modal-glass-card">
+            <div class="modal-icon-circle">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h3>Authentication Locked</h3>
+            <p>Building the suitable ecosystem soon. Stay tuned for cloud sync and account access.</p>
+            <button type="button" class="btn btn-sm btn-light-solid" style="width: 100%; height: 44px;" onclick="closeEcosystemModal()">Got It</button>
+        </div>
+    </div>
+
+    <!-- Android QR Code Download Modal -->
+    <div class="modal-overlay" id="android-qr-modal" onclick="if(event.target === this) closeAndroidQrModal()">
+        <div class="modal-glass-card">
+            <div class="modal-icon-circle android-tint">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/>
+                </svg>
+            </div>
+            <h3>Scan for CYANX Android</h3>
+            <p>Point your phone camera at the QR code below to download the Android 11+ APK directly.</p>
+            <div class="qr-modal-frame">
+                <svg width="164" height="164" viewBox="0 0 29 29" fill="#000000" shape-rendering="crispEdges">
+                    <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm20-2h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM0 22h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3z"/>
+                    <path d="M8 0h3v2H8V0zm5 1h2v2h-2V1zm4-1h3v2h-3V0zM9 3h2v3H9V3zm4 1h3v2h-3V4zm5-1h2v3h-2V3zM8 7h3v2H8V7zm6 0h2v2h-2V7zm4 0h3v2h-3V7zM1 9h3v2H1V9zm5 0h2v3H6V9zm4 1h3v2h-3v-2zm5-1h2v3h-2V9zm4 1h2v2h-2v-2zm4-1h3v2h-3V9zM0 12h2v3H0v-3zm4 1h3v2H4v-2zm5-1h2v3H9v-3zm4 1h3v2h-3v-2zm5-1h2v3h-2v-3zm4 1h3v2h-3v-2zm4-1h3v3h-3v-3zM2 16h3v2H2v-2zm5 1h2v3H7v-3zm4-1h3v2h-3v-2zm5 1h2v3h-2v-3zm4-1h2v2h-2v-2zm4 1h3v3h-3v-3zM8 20h3v2H8v-2zm5 0h2v3h-2v-3zm4 1h3v2h-3v-2zm5-1h2v2h-2v-2zm4 1h3v2h-3v-2zM9 23h2v3H9v-3zm4 1h3v2h-3v-2zm5-1h2v4h-2v-4zm4 1h2v3h-2v-3zm4-1h3v2h-3v-2zM8 27h4v2H8v-2zm6 0h3v2h-3v-2zm9 0h4v2h-4v-2z"/>
+                </svg>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;">
+                <button type="button" class="btn btn-sm btn-ghost" style="height: 42px;" onclick="closeAndroidQrModal()">Close</button>
+                <button type="button" class="btn btn-sm btn-light-solid" style="height: 42px;" onclick="closeAndroidQrModal(); showToast('Downloading CYANX_v2.apk...')">Direct APK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shakeable Content Wrapper -->
+    <div class="site-shake-wrapper" id="site-shake-wrapper">
+        <!-- Full-Width Floating Glass Header -->
+        <header class="top-nav-shell">
+            <div class="glass-header">
+                <a href="#" class="brand-link">
+                    <img src="/static/logo.png" alt="CYANX GPT" onerror="this.style.display='none'">
+                    <span class="brand-title">CYANX GPT</span>
+                </a>
+
+                <nav class="nav-menu" aria-label="Primary">
+                    <a href="#interactive-demo">Workspace</a>
+                    <a href="#capabilities">Features</a>
+                    <a href="#faq">FAQ</a>
+                    <a href="#download">Download</a>
+                </nav>
+
+                <div class="nav-right">
+                    <div class="status-pill" id="header-status-pill">
+                        <span class="pulse-dot"></span>
+                        <span id="header-status-text">All systems operational</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="openEcosystemModal()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Login
+                    </button>
+                    <a href="#download" class="btn btn-sm btn-light-solid">Get App</a>
+                    <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"></line>
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                            <line x1="4" y1="17" x2="20" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mobile-drawer" id="mobile-drawer">
+                <a href="#interactive-demo" class="drawer-link" onclick="closeMobileDrawer()">Workspace</a>
+                <a href="#capabilities" class="drawer-link" onclick="closeMobileDrawer()">Features</a>
+                <a href="#faq" class="drawer-link" onclick="closeMobileDrawer()">FAQ</a>
+                <a href="#download" class="drawer-link" onclick="closeMobileDrawer()">Download</a>
+                <div class="drawer-actions">
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="closeMobileDrawer(); openEcosystemModal();">Login</button>
+                    <a href="#download" class="btn btn-sm btn-light-solid" onclick="closeMobileDrawer()">Get App</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Full-Screen Split Hero Section -->
+            <section class="hero">
+                <div class="hero-copy-col">
+                    <h1 class="hero-heading">The AI That<br>Works With You.</h1>
+                    <p class="hero-lead">
+                        From coding and research to visual markup and voice notes—experience CYANX GPT right below. Send the default greeting to wake up the workspace.
+                    </p>
+                </div>
+
+                <div class="hero-logo-col">
+                    <div class="logo-stage-card" id="logo-stage-card" onclick="pulseLogoShowcase()" title="Click to animate CYANX Logo">
+                        <div class="loop-grid-overlay"></div>
+                        <div class="logo-orbit-ring"></div>
+                        <div class="logo-orbit-ring second"></div>
+                        <div class="app-icon-squircle" id="app-icon-squircle">
+                            <img src="/static/logo.png" alt="CYANX AI Logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyNCIgZmlsbD0iIzYzNjZmMSIvPjx0ZXh0IHg9IjUwIiB5PSI2MyIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QzwvdGV4dD48L3N2Zz4='">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-Column Interactive Chat + Robot Stage -->
+                <div class="workspace-frame" id="interactive-demo">
+                    <div class="wf-header">
+                        <div class="wf-dots">
+                            <i style="background:#ef4444;"></i>
+                            <i style="background:#eab308;"></i>
+                            <i style="background:#22c55e;"></i>
+                        </div>
+
+                        <div class="wf-cyanx-box" id="wf-banner-text">
+                            CYANX is locked in and waiting for your prompt.
+                        </div>
+
+                        <span class="mini-ok" id="wf-api-badge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            API Connected
+                        </span>
+                    </div>
+
+                    <div class="wf-grid-two-col">
+                        <!-- Left: Chat Area -->
+                        <div class="wf-chat">
+                            <div class="wf-messages" id="wf-chat-log">
+                                <div class="msg-bubble-ai">
+                                    <div class="msg-meta">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                        <span>CYANX SYSTEM</span>
+                                    </div>
+                                    <div>Press the send button on <strong>"Hey CYANX AI"</strong> below to wake up the companion and unlock the app download.</div>
+                                </div>
+                            </div>
+
+                            <form class="wf-input-pill" id="demo-chat-form" onsubmit="triggerHeyCyanxSequence(event)">
+                                <input
+                                    type="text"
+                                    class="wf-prompt-input"
+                                    id="demo-prompt-input"
+                                    value="Hey CYANX AI"
+                                    aria-label="Message CYANX AI"
+                                    required
+                                >
+                                <button type="submit" class="wf-send-btn" id="demo-send-btn" aria-label="Send Message">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                                        <polyline points="5 12 12 5 19 12"></polyline>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Right: Retro-CRT Holo-Bot Pane -->
+                        <div class="wf-holo-col">
+                            <div class="wf-col-title">Live Output</div>
+                            <div class="holo-scale-anchor">
+                                <div class="holo-bot-unit" id="holo-bot-unit" onclick="cycleHoloExpression()">
+                                    <div class="holo-bubble" id="holo-status-text">Standing by</div>
+                                    <div class="crt-head">
+                                        <div class="crt-speaker left"></div>
+                                        <div class="crt-speaker right"></div>
+                                        <div class="crt-screen">
+                                            <span class="crt-face" id="holo-face">^_^</span>
+                                        </div>
+                                    </div>
+                                    <div class="crt-neck"></div>
+                                    <div class="crt-body">
+                                        <div class="crt-arm left"></div>
+                                        CYANX
+                                        <div class="crt-arm right"></div>
+                                    </div>
+                                </div>
+                                <div class="emitter-deck">
+                                    <div class="emitter-lens"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alternating Zig-Zag Feature Rows (Text Left / Card Right, then Card Left / Text Right) -->
+            <section class="editorial-showcase" id="capabilities">
+                <!-- Row 1: Text Left, Card Right -->
+                <div class="showcase-row">
+                    <div class="showcase-copy">
+                        <div class="showcase-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
+                            </svg>
+                        </div>
+                        <h2>Multi-model power for your desktop.</h2>
+                        <p>Switch mid-session between CYANX GPT Custom, Gemini 3.1 Pro, and Flash-Lite while keeping your entire conversation history and live output synced.</p>
+                    </div>
+
+                    <div class="cyanx-loop-card">
+                        <div class="loop-grid-overlay"></div>
+                        <div class="neural-router-stage" id="neural-router-stage">
+                            <div class="router-node active" data-node="0">
+                                <span class="node-dot"></span>
+                                <div>
+                                    <strong>CYANX GPT CUSTOM</strong>
+                                    <span>Local + Cloud Hybrid Core</span>
+                                </div>
+                                <span class="node-latency">14ms</span>
+                            </div>
+                            <div class="router-node" data-node="1">
+                                <span class="node-dot"></span>
+                                <div>
+                                    <strong>Gemini 3.1 Pro</strong>
+                                    <span>Deep Architecture &amp; Reasoning</span>
+                                </div>
+                                <span class="node-latency">38ms</span>
+                            </div>
+                            <div class="router-node" data-node="2">
+                                <span class="node-dot"></span>
+                                <div>
+                                    <strong>Gemini 3.1 Flash-Lite</strong>
+                                    <span>Instant Sub-Second Responses</span>
+                                </div>
+                                <span class="node-latency">9ms</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2 (Alternated): Card Left, Text Right -->
+                <div class="showcase-row reverse-row">
+                    <div class="showcase-copy">
+                        <div class="showcase-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                                <circle cx="11" cy="11" r="2"></circle>
+                            </svg>
+                        </div>
+                        <h2>From chat prompt to visual markup.</h2>
+                        <p>Flip seamlessly between AI conversation and the built-in Image Markup Canvas. Draw freehand annotations, arrows, and shapes before sending to AI Vision.</p>
+                    </div>
+
+                    <div class="cyanx-loop-card">
+                        <div class="loop-grid-overlay"></div>
+                        <div class="markup-loop-stage">
+                            <div class="markup-toolbar-float">
+                                <span class="m-tool active">Pen</span>
+                                <span class="m-tool">Arrow</span>
+                                <span class="m-tool">Box</span>
+                                <span class="m-color-dot"></span>
+                            </div>
+                            <div class="markup-canvas-box">
+                                <div class="laser-scan-line"></div>
+                                <svg class="markup-vector-loop" viewBox="0 0 240 120" fill="none">
+                                    <rect x="26" y="24" width="84" height="58" rx="10" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="280" class="draw-rect"/>
+                                    <path d="M122 54 L178 36" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="80" class="draw-arrow"/>
+                                    <polyline points="170 31 179 36 174 44" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="draw-arrow"/>
+                                    <circle cx="196" cy="76" r="18" stroke="#10b981" stroke-width="2.5" stroke-dasharray="120" class="draw-circle"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Text Left, Card Right -->
+                <div class="showcase-row">
+                    <div class="showcase-copy">
+                        <div class="showcase-meta-row">
+                            <div class="showcase-icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                                </svg>
+                            </div>
+                            <span class="platform-chip">Windows &amp; Android</span>
+                        </div>
+                        <h2>Think out loud to any session.</h2>
+                        <p>Record voice notes directly inside the input bar with live pulse timing, stage multiple audio clips alongside files, and transcribe instantly.</p>
+                        <a href="#interactive-demo" class="learn-more-link">
+                            <span>Try live workspace</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="cyanx-loop-card">
+                        <div class="loop-grid-overlay"></div>
+                        <div class="voice-loop-capsule">
+                            <div class="rec-live-badge">
+                                <span class="rec-red-dot"></span>
+                                <span id="loop-rec-timer">00:14</span>
+                            </div>
+                            <div class="spectrum-bars">
+                                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                            </div>
+                            <div class="voice-check-pill">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4 (Alternated): Card Left, Text Right -->
+                <div class="showcase-row reverse-row">
+                    <div class="showcase-copy">
+                        <div class="showcase-meta-row">
+                            <div class="showcase-icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="16 18 22 12 16 6"></polyline>
+                                    <polyline points="8 6 2 12 8 18"></polyline>
+                                </svg>
+                            </div>
+                            <span class="platform-chip">Live Render</span>
+                        </div>
+                        <h2>Export &amp; render in one click.</h2>
+                        <p>Expand into 3-column Fullscreen Mode for real-time code rendering, or bundle any conversation into clean PDF, TXT, and ZIP archives.</p>
+                    </div>
+
+                    <div class="cyanx-loop-card" onclick="showToast('Exporting session as PDF & ZIP bundle...')" style="cursor: pointer;">
+                        <div class="loop-grid-overlay"></div>
+                        <div class="export-loop-stack">
+                            <div class="export-doc-card back">
+                                <span>chat_log.txt</span>
+                                <em>18 KB</em>
+                            </div>
+                            <div class="export-doc-card mid">
+                                <span>cyanx_session.pdf</span>
+                                <em>142 KB</em>
+                            </div>
+                            <div class="export-doc-card front">
+                                <div class="zip-badge">ZIP</div>
+                                <div>
+                                    <strong>CYANX_Export_Bundle.zip</strong>
+                                    <span>Ready for instant download</span>
+                                </div>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Frequently Asked Questions Section -->
+            <section class="faq-section" id="faq">
+                <h2 class="faq-heading">Frequently asked questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <span>What platforms does CYANX GPT support?</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>CYANX GPT runs on Windows desktop, Android mobile devices, and directly in your web browser with full responsive support.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <span>Which AI models are available inside CYANX GPT?</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>You can switch between CYANX GPT Custom, Gemini 3.1 Pro, Gemini 3.5 Flash, and Gemini 3.1 Flash-Lite at any point during a conversation.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <span>What built-in tools are included in the workspace?</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>The workspace includes an interactive Image Markup Canvas (freehand pen, arrows, squares, circles with undo/redo), 60-second voice note recording, 3-column Live Output rendering, and 1-click PDF/TXT/ZIP exports.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <span>When will cloud account login and sync unlock?</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>We are building the suitable cloud ecosystem soon. In the meantime, you can download the Windows desktop or Android app directly below.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <span>Can I export my chat history and code outputs?</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <p>Yes. Every session can be exported individually as a formatted PDF document, a plain TXT transcript, or bundled together into a single ZIP archive.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4-Card Platform Download Grid (Android Click Opens QR Modal) + Locked Sign-In Panel -->
+            <section class="access-panel" id="download">
+                <div>
+                    <h2>Get CYANX GPT on desktop and mobile.</h2>
+                    <p>Chat hands-free on the go, connect seamlessly to your local or cloud backend, and kick off tasks from anywhere.</p>
+
+                    <div class="dl-grid">
+                        <button type="button" class="dl-tile" onclick="showToast('Starting Windows installer download...')">
+                            <div class="dl-tile-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong>Windows Desktop</strong>
+                                <span>Windows 10 / 11 (64-bit)</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="dl-tile" onclick="openAndroidQrModal()">
+                            <div class="dl-tile-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong>Android App</strong>
+                                <span>Click to Scan QR Code</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="dl-tile" onclick="openEcosystemModal()">
+                            <div class="dl-tile-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong>Cloud Workspace</strong>
+                                <span>Ecosystem Coming Soon</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="dl-tile" onclick="showToast('Opening CYANX API Docs...')">
+                            <div class="dl-tile-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="16 18 22 12 16 6"></polyline>
+                                    <polyline points="8 6 2 12 8 18"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong>CYANX API</strong>
+                                <span>FastAPI &amp; Streaming Docs</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Locked Sign-In & Login Card -->
+                <div class="login-box" id="workspace">
+                    <div class="login-box-header">
+                        <h3>Welcome to CYANX</h3>
+                        <span class="lock-chip">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            Locked
+                        </span>
+                    </div>
+                    <p>Login to access your advanced AI workspace.</p>
+
+                    <div class="locked-field-wrap" onclick="openEcosystemModal()">
+                        <input type="email" class="field-input" value="admin@cyanx.ai" readonly>
+                        <input type="password" class="field-input" value="password123" readonly>
+                        <button type="button" class="btn btn-lg btn-light-solid" style="width: 100%;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            Login to Workspace
+                        </button>
+                    </div>
+
+                    <div class="social-row">
+                        <button type="button" class="oauth-tile" onclick="openEcosystemModal()" aria-label="Continue with Google">
+                            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                        </button>
+                        <button type="button" class="oauth-tile" onclick="openEcosystemModal()" aria-label="Continue with GitHub">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                        </button>
+                        <button type="button" class="oauth-tile" onclick="openEcosystemModal()" aria-label="Continue with Apple">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.56-1.702z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <div class="brand-link" style="margin-bottom: 10px;">
+                            <img src="/static/logo.png" alt="CYANX" onerror="this.style.display='none'">
+                            <span class="brand-title">CYANX GPT</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--secondary-text); font-weight: 600;">
+                            Powering the Next Generation of Artificial Intelligence.
+                        </p>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>AI Features</h4>
+                        <ul>
+                            <li><a href="#capabilities">AI Chat &amp; Vision</a></li>
+                            <li><a href="#capabilities">Deep Research</a></li>
+                            <li><a href="#capabilities">Code Assistant</a></li>
+                            <li><a href="#capabilities">Document Analyzer</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="#interactive-demo">CYANX GPT</a></li>
+                            <li><a href="#capabilities">CYANX Pro</a></li>
+                            <li><a href="#download">CYANX API</a></li>
+                            <li><a href="#download">AI Workspace</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Resources</h4>
+                        <ul>
+                            <li><a href="#faq">FAQs</a></li>
+                            <li><a href="#workspace">API Docs</a></li>
+                            <li><a href="#capabilities">Prompt Library</a></li>
+                            <li><a href="#workspace">Release Notes</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Download</h4>
+                        <ul>
+                            <li><a href="#download">Windows</a></li>
+                            <li><a href="#download">Android</a></li>
+                            <li><a href="#interactive-demo">Web Preview</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-legal">
+                    <span>Copyright ©2026 CYANX INTELLIGENCE | CYANX AI Built with Passion for Innovation.</span>
+                    <div class="legal-links">
+                        <a href="#">Privacy</a>
+                        <a href="#">Terms</a>
+                        <a href="#">Security</a>
+                        <a href="#">Responsible AI</a>
+                        <a href="#">Cookies</a>
+                        <a href="#">Status</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="landing.js"></script>
+</body>
+</html>
