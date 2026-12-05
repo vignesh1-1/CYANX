@@ -24,15 +24,6 @@ function showToast(message) {
     setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
-// Logo Showcase Burst Animation
-function pulseLogoShowcase() {
-    const squircle = document.getElementById('app-icon-squircle');
-    if (!squircle) return;
-    squircle.classList.remove('pulse-burst');
-    void squircle.offsetWidth;
-    squircle.classList.add('pulse-burst');
-}
-
 // Ecosystem Lock Modal
 function openEcosystemModal() {
     const modal = document.getElementById('ecosystem-modal');
@@ -44,7 +35,7 @@ function closeEcosystemModal() {
     if (modal) modal.classList.remove('active');
 }
 
-// Android QR Code Modal
+// Android QR Code Download Modal
 function openAndroidQrModal() {
     const modal = document.getElementById('android-qr-modal');
     if (modal) modal.classList.add('active');
@@ -60,6 +51,328 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// =====================================================================
+// FUTURISTIC LOGO STAGE CARD — CANVAS PARTICLES, RIPPLES & 3D PARALLAX
+// =====================================================================
+(() => {
+    'use strict';
+
+    const card = document.getElementById('logo-stage-card');
+    const squircle = document.getElementById('app-icon-squircle');
+    const burstWave = document.getElementById('burst-wave');
+    const logoRig = document.getElementById('logo-rig');
+    const orbitalSystem = document.getElementById('orbital-system');
+    const canvas = document.getElementById('ambient-canvas');
+
+    if (!card || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointerQuery = window.matchMedia('(pointer: fine)');
+
+    let isReducedMotion = reducedMotionQuery.matches;
+    let isPageVisible = !document.hidden;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+    let lastTimestamp = 0;
+
+    const tilt = {
+        currentX: 0,
+        currentY: 0,
+        targetX: 0,
+        targetY: 0,
+        shiftX: 0,
+        shiftY: 0,
+        targetShiftX: 0,
+        targetShiftY: 0
+    };
+
+    const PARTICLE_COLORS = [
+        [255, 255, 255],
+        [186, 230, 253],
+        [56, 189, 248],
+        [96, 165, 250]
+    ];
+
+    const particles = [];
+    const ripples = [];
+
+    function randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function createParticle(startAnywhere) {
+        const color = PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)];
+        return {
+            x: randomBetween(0.06, 0.94) * width,
+            y: startAnywhere ? randomBetween(0.06, 0.94) * height : height + randomBetween(6, 26),
+            radius: randomBetween(0.65, 1.75),
+            speedY: randomBetween(6, 16),
+            driftAmp: randomBetween(4, 14),
+            driftFreq: randomBetween(0.4, 1.1),
+            phase: randomBetween(0, Math.PI * 2),
+            baseAlpha: randomBetween(0.18, 0.62),
+            twinkleSpeed: randomBetween(0.9, 2.2),
+            color
+        };
+    }
+
+    function initParticles() {
+        particles.length = 0;
+        const count = width < 480 ? 22 : 34;
+        for (let i = 0; i < count; i += 1) {
+            particles.push(createParticle(true));
+        }
+    }
+
+    function renderStaticFrame() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i += 1) {
+            const p = particles[i];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${(p.baseAlpha * 0.7).toFixed(3)})`;
+            ctx.fill();
+        }
+    }
+
+    function resizeCanvas() {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initParticles();
+        if (isReducedMotion) {
+            renderStaticFrame();
+        }
+    }
+
+    function spawnEnergyRipple(originX, originY) {
+        if (isReducedMotion) return;
+        ripples.push({
+            x: originX,
+            y: originY,
+            radius: 42,
+            maxRadius: Math.max(width, height) * 0.62,
+            alpha: 0.42
+        });
+    }
+
+    function triggerPulseBurst(clientX, clientY) {
+        if (isReducedMotion) return;
+
+        if (squircle) {
+            squircle.classList.remove('pulse-burst');
+            void squircle.offsetWidth;
+            squircle.classList.add('pulse-burst');
+        }
+
+        if (burstWave) {
+            burstWave.classList.remove('is-active');
+            void burstWave.offsetWidth;
+            burstWave.classList.add('is-active');
+        }
+
+        const rect = card.getBoundingClientRect();
+        const ox = typeof clientX === 'number' ? clientX - rect.left : width * 0.5;
+        const oy = typeof clientY === 'number' ? clientY - rect.top : height * 0.5;
+        spawnEnergyRipple(ox, oy);
+    }
+
+    function resetTiltTargets() {
+        tilt.targetX = 0;
+        tilt.targetY = 0;
+        tilt.targetShiftX = 0;
+        tilt.targetShiftY = 0;
+    }
+
+    function applyTiltStyles() {
+        if (logoRig) {
+            logoRig.style.setProperty('--tilt-x', `${tilt.currentX.toFixed(2)}deg`);
+            logoRig.style.setProperty('--tilt-y', `${tilt.currentY.toFixed(2)}deg`);
+        }
+        if (orbitalSystem) {
+            orbitalSystem.style.setProperty('--orbit-shift-x', `${tilt.shiftX.toFixed(2)}px`);
+            orbitalSystem.style.setProperty('--orbit-shift-y', `${tilt.shiftY.toFixed(2)}px`);
+        }
+    }
+
+    function animate(timestamp) {
+        if (isReducedMotion || !isPageVisible) {
+            rafId = null;
+            return;
+        }
+
+        const dt = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.05) : 0.016;
+        lastTimestamp = timestamp;
+        const elapsedSec = timestamp * 0.001;
+
+        const lerp = 1 - Math.exp(-6.5 * dt);
+        tilt.currentX += (tilt.targetX - tilt.currentX) * lerp;
+        tilt.currentY += (tilt.targetY - tilt.currentY) * lerp;
+        tilt.shiftX += (tilt.targetShiftX - tilt.shiftX) * lerp;
+        tilt.shiftY += (tilt.targetShiftY - tilt.shiftY) * lerp;
+        applyTiltStyles();
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i += 1) {
+            const p = particles[i];
+            p.y -= p.speedY * dt;
+
+            if (p.y < -14) {
+                particles[i] = createParticle(false);
+                continue;
+            }
+
+            const swayX = p.x + Math.sin(elapsedSec * p.driftFreq + p.phase) * p.driftAmp;
+            const verticalFade =
+                Math.min(1, p.y / (height * 0.18)) *
+                Math.min(1, (height - p.y) / (height * 0.16));
+            const twinkle = 0.65 + 0.35 * Math.sin(elapsedSec * p.twinkleSpeed + p.phase);
+            const alpha = Math.max(0, p.baseAlpha * verticalFade * twinkle);
+
+            if (alpha <= 0.01) continue;
+
+            if (p.radius > 1.25) {
+                ctx.beginPath();
+                ctx.arc(swayX, p.y, p.radius * 2.8, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${(alpha * 0.18).toFixed(3)})`;
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(swayX, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${alpha.toFixed(3)})`;
+            ctx.fill();
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i -= 1) {
+            const r = ripples[i];
+            r.radius += (r.maxRadius - r.radius) * Math.min(1, dt * 3.8);
+            r.alpha *= Math.pow(0.18, dt);
+
+            if (r.alpha < 0.01) {
+                ripples.splice(i, 1);
+                continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${r.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+        }
+
+        rafId = window.requestAnimationFrame(animate);
+    }
+
+    function startLoop() {
+        if (isReducedMotion || !isPageVisible || rafId !== null) return;
+        lastTimestamp = 0;
+        rafId = window.requestAnimationFrame(animate);
+    }
+
+    function stopLoop() {
+        if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    card.addEventListener('pointermove', (event) => {
+        if (isReducedMotion || !finePointerQuery.matches) return;
+        const rect = card.getBoundingClientRect();
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+
+        tilt.targetX = -ny * 5.2;
+        tilt.targetY = nx * 5.2;
+        tilt.targetShiftX = -nx * 7;
+        tilt.targetShiftY = -ny * 5;
+    });
+
+    card.addEventListener('pointerleave', resetTiltTargets);
+
+    if (squircle) {
+        squircle.addEventListener('animationend', () => {
+            squircle.classList.remove('pulse-burst');
+        });
+    }
+
+    if (burstWave) {
+        burstWave.addEventListener('animationend', () => {
+            burstWave.classList.remove('is-active');
+        });
+    }
+
+    card.addEventListener('click', (event) => {
+        triggerPulseBurst(event.clientX, event.clientY);
+    });
+
+    card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            triggerPulseBurst();
+        }
+    });
+
+    const handleReducedMotionChange = (event) => {
+        isReducedMotion = event.matches;
+        if (isReducedMotion) {
+            stopLoop();
+            resetTiltTargets();
+            tilt.currentX = 0;
+            tilt.currentY = 0;
+            tilt.shiftX = 0;
+            tilt.shiftY = 0;
+            applyTiltStyles();
+            ripples.length = 0;
+            renderStaticFrame();
+        } else {
+            startLoop();
+        }
+    };
+
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
+    } else if (typeof reducedMotionQuery.addListener === 'function') {
+        reducedMotionQuery.addListener(handleReducedMotionChange);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        isPageVisible = !document.hidden;
+        if (isPageVisible) {
+            startLoop();
+        } else {
+            stopLoop();
+        }
+    });
+
+    if (typeof ResizeObserver === 'function') {
+        const resizeObserver = new ResizeObserver(resizeCanvas);
+        resizeObserver.observe(card);
+    } else {
+        window.addEventListener('resize', resizeCanvas, { passive: true });
+    }
+
+    resizeCanvas();
+    if (!isReducedMotion) {
+        startLoop();
+    }
+})();
 
 // Continuous Loop Animation for Feature Row 1 (Neural Model Router)
 let activeRouterIndex = 0;
