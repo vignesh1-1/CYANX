@@ -208,6 +208,50 @@ body.hacker-quake-mode .lock-chip {
     100% { transform: translate3d(0, 0, 0) rotate(0deg); }
 }
 
+/* =====================================================================
+   CARD POP-IN ON LOAD & ONE-TIME ALTERNATING LEFT/RIGHT SCROLL REVEAL
+   ===================================================================== */
+.load-pop-card {
+    opacity: 0;
+    animation: cardLoadPopIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.workspace-frame.load-pop-card {
+    animation-delay: 0.14s;
+}
+
+@keyframes cardLoadPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.965);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.scroll-reveal-card {
+    opacity: 0;
+    transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+}
+
+.scroll-reveal-card.from-left {
+    transform: translateX(-64px);
+}
+
+.scroll-reveal-card.from-right {
+    transform: translateX(64px);
+}
+
+.scroll-reveal-card.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
 /* Full-Screen Container (Fills Wide Screens Cleanly) */
 .container {
     width: 100%;
@@ -262,7 +306,7 @@ body.hacker-quake-mode .lock-chip {
 }
 
 /* =====================================================================
-   4. FULL-SCREEN EDGE-TO-EDGE NAVBAR (NO CORNER RADIUS) & MOBILE DRAWER
+   4. FULL-SCREEN PITCH-BLACK NAVBAR (NO CORNER RADIUS) & MOBILE DRAWER
    ===================================================================== */
 .top-nav-shell {
     position: sticky;
@@ -278,11 +322,9 @@ body.hacker-quake-mode .lock-chip {
     width: 100%;
     height: 68px;
     border-radius: 0;
-    background: var(--glass-card-strong);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border-bottom: 1px solid var(--glass-border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    background: #000000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
     display: flex;
     align-items: center;
 }
@@ -438,10 +480,8 @@ body.hacker-quake-mode .lock-chip {
     margin: 0 auto;
     padding: 16px 36px 20px;
     border-radius: 0;
-    background: var(--glass-card-strong);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border-bottom: 1px solid var(--glass-border);
+    background: #000000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: var(--glass-shadow);
     flex-direction: column;
     gap: 10px;
@@ -531,6 +571,10 @@ body.hacker-quake-mode .lock-chip {
         0 0 56px -14px rgba(37, 99, 235, 0.34),
         0 0 28px -10px rgba(34, 211, 238, 0.18);
     animation: borderBeamSpin 7.5s linear infinite;
+}
+
+.logo-stage-shell.load-pop-card {
+    animation: borderBeamSpin 7.5s linear infinite, cardLoadPopIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .logo-stage-card {
@@ -2672,6 +2716,7 @@ body.hacker-quake-mode .lock-chip {
     .glass-header {
         height: 56px;
         border-radius: 0;
+        background: #000000;
     }
     .glass-header-inner {
         padding: 0 16px;
@@ -2840,6 +2885,8 @@ body.hacker-quake-mode .lock-chip {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .load-pop-card,
+    .scroll-reveal-card,
     .logo-stage-shell,
     .bg-radial-core,
     .perspective-grid,
@@ -2862,6 +2909,8 @@ body.hacker-quake-mode .lock-chip {
     .draw-circle {
         animation: none !important;
         transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 
     .grid-wave-layer,

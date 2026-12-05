@@ -1,6 +1,7 @@
 // Mobile Navigation Drawer
 const menuToggle = document.getElementById('mobile-menu-toggle');
 const mobileDrawer = document.getElementById('mobile-drawer');
+const navHomeLink = document.getElementById('nav-home-link');
 
 if (menuToggle && mobileDrawer) {
     menuToggle.addEventListener('click', () => {
@@ -15,6 +16,16 @@ function closeMobileDrawer() {
     menuToggle.setAttribute('aria-expanded', 'false');
 }
 
+function scrollToTopSmooth(event) {
+    if (event) event.preventDefault();
+    closeMobileDrawer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+if (navHomeLink) {
+    navHomeLink.addEventListener('click', scrollToTopSmooth);
+}
+
 // Toast Notification
 function showToast(message) {
     const toast = document.getElementById('app-toast');
@@ -22,6 +33,16 @@ function showToast(message) {
     toast.textContent = message;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// Ecosystem Coming-Soon Handler (Windows, Desktop, Cloud, API, etc.)
+function handleEcosystemComingSoon(platformName) {
+    const label = platformName ? `Building the ecosystem for ${platformName} — stay tuned!` : 'Building the CYANX ecosystem soon — stay tuned!';
+    showToast(label);
+    const modalText = document.getElementById('ecosystem-modal-text');
+    if (modalText && platformName) {
+        modalText.textContent = `We are currently building the ecosystem for ${platformName}. Stay tuned for upcoming releases.`;
+    }
 }
 
 // Ecosystem Lock Modal
@@ -51,6 +72,35 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// =====================================================================
+// ONE-TIME ALTERNATING LEFT / RIGHT SCROLL REVEAL ON FIRST SCROLL
+// =====================================================================
+(() => {
+    'use strict';
+
+    const revealCards = document.querySelectorAll('.scroll-reveal-card');
+    if (!revealCards.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || typeof IntersectionObserver !== 'function') {
+        revealCards.forEach(card => card.classList.add('is-visible'));
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+        });
+    }, {
+        threshold: 0.14,
+        rootMargin: '0px 0px -40px 0px'
+    });
+
+    revealCards.forEach(card => observer.observe(card));
+})();
 
 // =====================================================================
 // FUTURISTIC LOGO STAGE CARD — CANVAS PARTICLES, RIPPLES & 3D PARALLAX
@@ -444,27 +494,18 @@ function streamReplyWithThrowReveal(chatLog, fullText) {
             downloadCard.innerHTML = `
                 <div class="poppy-text">
                     <strong>Get the Full CYANX AI Experience</strong>
-                    <span>Install the native app for desktop &amp; mobile workflows.</span>
+                    <span>Download the Android APK now for mobile workflows.</span>
                 </div>
-                <button type="button" class="btn-poppy-download" id="thrown-dl-btn">
+                <a href="index2.html" class="btn-poppy-download" id="thrown-dl-btn" style="text-decoration:none;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                     <span>Download CYANX AI</span>
-                </button>
+                </a>
             `;
             chatLog.appendChild(downloadCard);
-
-            const dlBtn = downloadCard.querySelector('#thrown-dl-btn');
-            if (dlBtn) {
-                dlBtn.addEventListener('click', () => {
-                    const dlSection = document.getElementById('download');
-                    if (dlSection) dlSection.scrollIntoView({ behavior: 'smooth' });
-                    showToast('Choose Windows or click Android App for QR code');
-                });
-            }
         }
     }, 24);
 }
